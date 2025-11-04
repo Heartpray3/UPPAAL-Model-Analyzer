@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+	<declaration>// Place global declarations here.
+
+bool v = true;
+const int N = 2;        
+typedef int[0,N-1] id_a;
+
+chan move;
+chan state_information;
+chan detection;
+urgent chan threat, resolved_threat;
+urgent broadcast chan should_move;
+
+
+
+</declaration>
+	<template>
+		<name x="5" y="5">Pilot</name>
+		<declaration>// Place local declarations here.
+clock x;</declaration>
+		<location id="id0" x="136" y="85">
+			<name x="59" y="77">Waiting</name>
+		</location>
+		<location id="id1" x="297" y="85">
+			<name x="314" y="76">Changing</name>
+			<label kind="invariant" x="280" y="93">x&lt;=5</label>
+		</location>
+		<init ref="id0"/>
+		<transition id="id2">
+			<source ref="id1"/>
+			<target ref="id0"/>
+			<label kind="guard" x="246" y="0">x==5</label>
+			<label kind="synchronisation" x="195" y="-34">move!</label>
+			<nail x="212" y="-17"/>
+		</transition>
+		<transition id="id3">
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="synchronisation" x="170" y="85">should_move?</label>
+			<label kind="assignment" x="204" y="102">x:=0</label>
+		</transition>
+	</template>
+	<template>
+		<name x="5" y="5">Aircraft</name>
+		<declaration>// Place local declarations here.
+clock a;
+</declaration>
+		<location id="id4" x="-161" y="127">
+			<name x="-187" y="68">Flying</name>
+		</location>
+		<location id="id5" x="170" y="127">
+			<name x="136" y="144">Moving</name>
+			<label kind="invariant" x="187" y="119">a&lt;=2</label>
+		</location>
+		<init ref="id4"/>
+		<transition id="id6">
+			<source ref="id4"/>
+			<target ref="id4"/>
+			<label kind="guard" x="-170" y="187">a&gt;=1</label>
+			<label kind="synchronisation" x="-220" y="204">state_information!</label>
+			<label kind="assignment" x="-170" y="221">a=0</label>
+			<nail x="-212" y="187"/>
+			<nail x="-110" y="187"/>
+		</transition>
+		<transition id="id7">
+			<source ref="id5"/>
+			<target ref="id4"/>
+			<nail x="170" y="34"/>
+		</transition>
+		<transition id="id8">
+			<source ref="id4"/>
+			<target ref="id5"/>
+			<label kind="synchronisation" x="0" y="127">move?</label>
+		</transition>
+	</template>
+	<template>
+		<name>Sensor</name>
+		<location id="id9" x="-646" y="-178">
+			<name x="-697" y="-187">Idle</name>
+		</location>
+		<location id="id10" x="-510" y="-178">
+			<name x="-493" y="-187">Calculating</name>
+		</location>
+		<init ref="id9"/>
+		<transition id="id11">
+			<source ref="id10"/>
+			<target ref="id9"/>
+			<label kind="synchronisation" x="-620" y="-246">detection!</label>
+			<nail x="-578" y="-229"/>
+		</transition>
+		<transition id="id12">
+			<source ref="id9"/>
+			<target ref="id10"/>
+			<label kind="synchronisation" x="-646" y="-119">state_information?</label>
+			<nail x="-578" y="-119"/>
+		</transition>
+	</template>
+	<template>
+		<name>Detection</name>
+		<location id="id13" x="-416" y="-144">
+			<name x="-433" y="-178">Safe</name>
+		</location>
+		<location id="id14" x="-416" y="-17">
+			<committed/>
+		</location>
+		<location id="id15" x="-416" y="110">
+			<name x="-442" y="127">Unsafe</name>
+		</location>
+		<init ref="id13"/>
+		<transition id="id16">
+			<source ref="id15"/>
+			<target ref="id13"/>
+			<label kind="synchronisation" x="-272" y="-25">resolved_threat?</label>
+			<nail x="-280" y="110"/>
+			<nail x="-280" y="-144"/>
+		</transition>
+		<transition id="id17">
+			<source ref="id14"/>
+			<target ref="id15"/>
+			<label kind="synchronisation" x="-408" y="34">threat!</label>
+		</transition>
+		<transition id="id18">
+			<source ref="id13"/>
+			<target ref="id14"/>
+			<label kind="synchronisation" x="-408" y="-93">detection?</label>
+			<nail x="-416" y="-102"/>
+		</transition>
+	</template>
+	<template>
+		<name>Resolution</name>
+		<location id="id19" x="-229" y="0">
+		</location>
+		<location id="id20" x="59" y="0">
+			<committed/>
+		</location>
+		<location id="id21" x="59" y="110">
+		</location>
+		<init ref="id19"/>
+		<transition id="id22">
+			<source ref="id21"/>
+			<target ref="id19"/>
+			<label kind="synchronisation" x="68" y="42">resolved_threat!</label>
+			<nail x="-229" y="110"/>
+		</transition>
+		<transition id="id23">
+			<source ref="id20"/>
+			<target ref="id21"/>
+			<label kind="synchronisation" x="-136" y="119">should_move!</label>
+			<nail x="59" y="59"/>
+		</transition>
+		<transition id="id24">
+			<source ref="id19"/>
+			<target ref="id20"/>
+			<label kind="synchronisation" x="-119" y="-25">threat?</label>
+		</transition>
+	</template>
+	<system>system Pilot, Aircraft, Sensor, Detection, Resolution;</system>
+	<queries>
+		<query>
+			<formula>A[] not deadlock</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2025-11-04 16:31:14 +0100">
+			</result>
+		</query>
+	</queries>
+</nta>
