@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+	<declaration>// Place global declarations here.
+
+bool v = true;
+const int N = 2;        
+typedef int[0,N-1] id_a;
+
+chan should_descend, should_climb, climb, descend;
+chan state_information;
+
+
+
+</declaration>
+	<template>
+		<name x="5" y="5">Pilot</name>
+		<declaration>// Place local declarations here.
+clock x;</declaration>
+		<location id="id0" x="195" y="76">
+			<name x="161" y="26">Waiting</name>
+		</location>
+		<location id="id1" x="484" y="76">
+			<name x="474" y="42">Pilot_Climbing</name>
+			<label kind="invariant" x="474" y="93">x&lt;=5</label>
+		</location>
+		<location id="id2" x="-85" y="76">
+			<name x="-170" y="34">Pilot_Descending</name>
+			<label kind="invariant" x="-95" y="93">x&lt;=5</label>
+		</location>
+		<init ref="id0"/>
+		<transition id="id3">
+			<source ref="id2"/>
+			<target ref="id0"/>
+			<label kind="synchronisation" x="102" y="136">descend!</label>
+			<label kind="assignment" x="25" y="178">x:=0</label>
+			<nail x="42" y="178"/>
+		</transition>
+		<transition id="id4">
+			<source ref="id1"/>
+			<target ref="id0"/>
+			<label kind="synchronisation" x="238" y="0">climb!</label>
+			<label kind="assignment" x="314" y="-34">x:=0</label>
+			<nail x="331" y="-8"/>
+		</transition>
+		<transition id="id5">
+			<source ref="id0"/>
+			<target ref="id2"/>
+			<label kind="synchronisation" x="0" y="51">should_descend?</label>
+			<label kind="assignment" x="42" y="76">x:=0</label>
+		</transition>
+		<transition id="id6">
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="synchronisation" x="289" y="51">should_climb?</label>
+			<label kind="assignment" x="324" y="76">x:=0</label>
+		</transition>
+	</template>
+	<template>
+		<name x="5" y="5">Aircraft</name>
+		<declaration>// Place local declarations here.
+clock a;
+</declaration>
+		<location id="id7" x="34" y="127">
+			<name x="-68" y="118">To_Receive</name>
+		</location>
+		<location id="id8" x="34" y="-17">
+			<name x="17" y="-51">Down</name>
+		</location>
+		<location id="id9" x="391" y="127">
+			<name x="365" y="93">To_Set</name>
+		</location>
+		<location id="id10" x="34" y="263">
+			<name x="25" y="272">Up</name>
+		</location>
+		<init ref="id7"/>
+		<transition id="id11">
+			<source ref="id9"/>
+			<target ref="id7"/>
+			<label kind="synchronisation" x="119" y="102">state_information!</label>
+		</transition>
+		<transition id="id12">
+			<source ref="id10"/>
+			<target ref="id9"/>
+		</transition>
+		<transition id="id13">
+			<source ref="id7"/>
+			<target ref="id10"/>
+			<label kind="synchronisation" x="-17" y="195">climb?</label>
+		</transition>
+		<transition id="id14">
+			<source ref="id8"/>
+			<target ref="id9"/>
+		</transition>
+		<transition id="id15">
+			<source ref="id7"/>
+			<target ref="id8"/>
+			<label kind="synchronisation" x="-34" y="51">descend?</label>
+		</transition>
+	</template>
+	<system>system Pilot, Aircraft;</system>
+	<queries>
+		<query>
+			<formula/>
+			<comment/>
+		</query>
+	</queries>
+</nta>
