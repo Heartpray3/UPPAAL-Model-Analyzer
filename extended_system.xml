@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+	<declaration>// Place global declarations here.
+
+//bool v = true;
+const int N = 2;        
+typedef int[0,N-1] id_a;
+
+chan move_safe[N];
+
+urgent broadcast chan threat_detected[N];
+broadcast chan resolved_threat[N];
+
+urgent chan communicate[N];
+broadcast chan consistent;
+broadcast chan not_consistent;
+chan danger_detected[N], going_danger[N];
+
+clock y;
+
+
+</declaration>
+	<template>
+		<name x="5" y="5">Pilot</name>
+		<parameter>const id_a id</parameter>
+		<declaration>// Place local declarations here.
+clock x;</declaration>
+		<location id="id0" x="136" y="85">
+			<name x="59" y="77">Waiting</name>
+		</location>
+		<location id="id1" x="399" y="85">
+			<name x="416" y="76">Changing</name>
+			<label kind="invariant" x="382" y="93">x&lt;=5</label>
+		</location>
+		<init ref="id0"/>
+		<transition id="id2">
+			<source ref="id1"/>
+			<target ref="id0"/>
+			<label kind="guard" x="306" y="0">x&gt;=1</label>
+			<label kind="synchronisation" x="212" y="-34">move_safe[id]!</label>
+			<nail x="263" y="-8"/>
+		</transition>
+		<transition id="id3">
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="synchronisation" x="178" y="93">resolved_threat[id]?</label>
+			<label kind="assignment" x="212" y="68">x:=0</label>
+		</transition>
+	</template>
+	<template>
+		<name>Resolution</name>
+		<parameter>const id_a id</parameter>
+		<declaration>clock x;
+</declaration>
+		<location id="id4" x="-246" y="-51">
+			<name x="-248" y="-102">idle</name>
+		</location>
+		<location id="id5" x="34" y="-178">
+			<name x="24" y="-212">resolved</name>
+			<committed/>
+		</location>
+		<location id="id6" x="246" y="-51">
+			<name x="236" y="-85">verify_consistency</name>
+		</location>
+		<location id="id7" x="51" y="-51">
+			<name x="8" y="-85">computing</name>
+			<label kind="invariant" x="0" y="-34">x &lt;= 5</label>
+		</location>
+		<init ref="id4"/>
+		<transition id="id8">
+			<source ref="id6"/>
+			<target ref="id7"/>
+			<label kind="synchronisation" x="93" y="59">not_consistent?</label>
+			<label kind="assignment" x="136" y="42">x=0</label>
+			<nail x="153" y="34"/>
+		</transition>
+		<transition id="id9">
+			<source ref="id5"/>
+			<target ref="id4"/>
+			<label kind="synchronisation" x="-238" y="-153">resolved_threat[id]!</label>
+		</transition>
+		<transition id="id10">
+			<source ref="id6"/>
+			<target ref="id5"/>
+			<label kind="synchronisation" x="119" y="-153">consistent?</label>
+			<label kind="assignment" x="153" y="-136">y=0</label>
+		</transition>
+		<transition id="id11">
+			<source ref="id7"/>
+			<target ref="id6"/>
+			<label kind="synchronisation" x="76" y="-51">communicate[id]!</label>
+		</transition>
+		<transition id="id12">
+			<source ref="id4"/>
+			<target ref="id7"/>
+			<label kind="synchronisation" x="-195" y="-76">threat_detected[id]?</label>
+			<label kind="assignment" x="-153" y="-51">x=0, y=0</label>
+		</transition>
+	</template>
+	<template>
+		<name x="5" y="5">Aircraft</name>
+		<parameter>const id_a id</parameter>
+		<declaration>// Place local declarations here.
+clock return_back;
+clock detection;</declaration>
+		<location id="id13" x="-416" y="-102">
+			<name x="-518" y="-110">zone_safe</name>
+		</location>
+		<location id="id14" x="17" y="-102">
+			<name x="7" y="-136">danger</name>
+			<committed/>
+		</location>
+		<location id="id15" x="255" y="-102">
+			<name x="245" y="-136">zone_danger</name>
+		</location>
+		<location id="id16" x="-195" y="-102">
+			<name x="-229" y="-153">dangerous</name>
+			<label kind="invariant" x="-246" y="-136">detection&lt;=10</label>
+		</location>
+		<location id="id17" x="-195" y="-238">
+			<name x="-229" y="-289">detecting</name>
+			<label kind="invariant" x="-246" y="-272">detection&lt;=10</label>
+		</location>
+		<init ref="id13"/>
+		<transition id="id18">
+			<source ref="id15"/>
+			<target ref="id13"/>
+			<label kind="synchronisation" x="-153" y="-51">move_safe[id]?</label>
+			<nail x="255" y="-25"/>
+			<nail x="-416" y="-25"/>
+		</transition>
+		<transition id="id19">
+			<source ref="id16"/>
+			<target ref="id14"/>
+			<label kind="synchronisation" x="-170" y="-102">danger_detected[id]!</label>
+		</transition>
+		<transition id="id20">
+			<source ref="id17"/>
+			<target ref="id14"/>
+			<label kind="synchronisation" x="-127" y="-221">danger_detected[1-id]?</label>
+		</transition>
+		<transition id="id21">
+			<source ref="id13"/>
+			<target ref="id17"/>
+			<label kind="synchronisation" x="-459" y="-221">going_danger[1-id]?</label>
+			<label kind="assignment" x="-382" y="-204">detection=0</label>
+		</transition>
+		<transition id="id22">
+			<source ref="id13"/>
+			<target ref="id16"/>
+			<label kind="synchronisation" x="-374" y="-102">going_danger[id]!</label>
+			<label kind="assignment" x="-365" y="-127">detection=0</label>
+		</transition>
+		<transition id="id23">
+			<source ref="id14"/>
+			<target ref="id15"/>
+			<label kind="synchronisation" x="76" y="-127">threat_detected[id]!</label>
+			<label kind="assignment" x="85" y="-102">return_back=0</label>
+		</transition>
+	</template>
+	<template>
+		<name>Communication</name>
+		<declaration>int k;
+//clock y;
+id_a c_id;</declaration>
+		<location id="id24" x="-1088" y="-561">
+			<name x="-1098" y="-595">idle</name>
+		</location>
+		<location id="id25" x="-1088" y="-399">
+			<name x="-1071" y="-408">connect</name>
+		</location>
+		<location id="id26" x="-1088" y="-238">
+			<name x="-1130" y="-221">handshake</name>
+			<committed/>
+		</location>
+		<init ref="id24"/>
+		<transition id="id27">
+			<source ref="id26"/>
+			<target ref="id24"/>
+			<label kind="guard" x="-1249" y="-263">k&lt;=8 || y &gt;= 30</label>
+			<label kind="synchronisation" x="-1241" y="-238">consistent!</label>
+			<nail x="-1258" y="-238"/>
+			<nail x="-1258" y="-561"/>
+		</transition>
+		<transition id="id28">
+			<source ref="id26"/>
+			<target ref="id24"/>
+			<label kind="guard" x="-1011" y="-263">k&gt;=9 &amp;&amp; y&lt;=30</label>
+			<label kind="synchronisation" x="-1020" y="-238">not_consistent!</label>
+			<nail x="-867" y="-238"/>
+			<nail x="-867" y="-561"/>
+		</transition>
+		<transition id="id29">
+			<source ref="id25"/>
+			<target ref="id26"/>
+			<label kind="select" x="-1079" y="-365">k:int[1,10]</label>
+			<label kind="synchronisation" x="-1079" y="-348">communicate[c_id]?</label>
+		</transition>
+		<transition id="id30">
+			<source ref="id24"/>
+			<target ref="id25"/>
+			<label kind="select" x="-1079" y="-527">t_id:id_a</label>
+			<label kind="synchronisation" x="-1079" y="-510">communicate[t_id]?</label>
+			<label kind="assignment" x="-1079" y="-493">c_id=1-t_id</label>
+		</transition>
+	</template>
+	<system>system Pilot, Aircraft, Resolution, Communication;
+ </system>
+	<queries>
+		<option key="--diagnostic" value="1"/>
+		<query>
+			<formula>A[] not deadlock</formula>
+			<comment/>
+			<option key="--diagnostic" value="1"/>
+			<result outcome="success" type="quality" timestamp="2025-11-05 12:52:26 -0300">
+				<option key="--diagnostic" value="1"/>
+			</result>
+		</query>
+		<query>
+			<formula>Aircraft(0).zone_danger --&gt; Pilot(0).Changing</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2025-11-05 12:52:26 -0300">
+				<option key="--diagnostic" value="1"/>
+			</result>
+		</query>
+		<query>
+			<formula>Aircraft(0).zone_danger --&gt; Aircraft(0).zone_safe &amp;&amp; Aircraft(0).return_back &lt;= 210</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2025-11-05 12:52:26 -0300">
+				<option key="--diagnostic" value="1"/>
+			</result>
+		</query>
+		<query>
+			<formula>Aircraft(0).zone_danger --&gt; Aircraft(1).zone_safe</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2025-11-05 12:52:26 -0300">
+				<option key="--diagnostic" value="1"/>
+			</result>
+		</query>
+		<query>
+			<formula>Aircraft(0).detecting --&gt; Aircraft(0).danger &amp;&amp; Aircraft(0).detection &lt;= 60</formula>
+			<comment/>
+			<option key="--diagnostic" value="1"/>
+			<result outcome="success" type="quality" timestamp="2025-11-05 12:52:26 -0300">
+				<option key="--diagnostic" value="1"/>
+			</result>
+		</query>
+		<query>
+			<formula>E&lt;&gt; forall (id:id_a) Aircraft(id).danger</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2025-11-05 12:52:27 -0300">
+				<option key="--diagnostic" value="1"/>
+			</result>
+		</query>
+		<query>
+			<formula>A[] Aircraft(0).detection == Aircraft(1).detection</formula>
+			<comment/>
+			<result outcome="success" type="quality" timestamp="2025-11-05 12:52:27 -0300">
+				<option key="--diagnostic" value="1"/>
+			</result>
+		</query>
+	</queries>
+</nta>

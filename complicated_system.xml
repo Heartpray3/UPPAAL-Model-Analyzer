@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+	<declaration>// Place global declarations here.
+
+//bool v = true;
+const int N = 2;        
+typedef int[0,N-1] id_a;
+
+chan move[N];
+chan state_information[N];
+chan detection[N];
+
+broadcast chan threat[N];
+broadcast chan resolved_threat[N];
+
+urgent chan communicate[N];
+broadcast chan consistent;
+broadcast chan not_consistent;
+chan going_danger[N];
+bool t_consist[N];
+</declaration>
+	<template>
+		<name x="5" y="5">Aircraft</name>
+		<parameter>const id_a id</parameter>
+		<declaration>// Place local declarations here.
+clock t;</declaration>
+		<location id="id0" x="-416" y="-102">
+			<name x="-493" y="-136">zone_safe</name>
+		</location>
+		<location id="id1" x="-76" y="-102">
+			<name x="-86" y="-136">danger</name>
+			<urgent/>
+		</location>
+		<location id="id2" x="212" y="-102">
+			<name x="202" y="-136">zone_danger</name>
+		</location>
+		<init ref="id0"/>
+		<transition id="id3">
+			<source ref="id2"/>
+			<target ref="id0"/>
+			<label kind="synchronisation" x="-161" y="-8">move[id]?</label>
+			<nail x="-204" y="0"/>
+		</transition>
+		<transition id="id4">
+			<source ref="id1"/>
+			<target ref="id2"/>
+			<label kind="synchronisation" x="-17" y="-127">state_information[id]!</label>
+			<label kind="assignment" x="51" y="-144">t=0</label>
+		</transition>
+		<transition id="id5">
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="synchronisation" x="-357" y="-127">going_danger[id]!</label>
+		</transition>
+		<transition id="id6">
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="synchronisation" x="-331" y="-255">going_danger[1-id]?</label>
+			<nail x="-263" y="-229"/>
+		</transition>
+	</template>
+	<template>
+		<name>Sensor</name>
+		<parameter>const id_a id</parameter>
+		<location id="id7" x="-646" y="-178">
+			<name x="-697" y="-187">idle</name>
+		</location>
+		<location id="id8" x="-510" y="-178">
+			<name x="-493" y="-187">Calculating</name>
+		</location>
+		<init ref="id7"/>
+		<transition id="id9">
+			<source ref="id8"/>
+			<target ref="id7"/>
+			<label kind="synchronisation" x="-620" y="-246">detection[id]!</label>
+			<nail x="-578" y="-229"/>
+		</transition>
+		<transition id="id10">
+			<source ref="id7"/>
+			<target ref="id8"/>
+			<label kind="synchronisation" x="-646" y="-119">state_information[id]?</label>
+			<nail x="-578" y="-119"/>
+		</transition>
+	</template>
+	<template>
+		<name>Detection</name>
+		<parameter>const id_a id</parameter>
+		<location id="id11" x="-416" y="-144">
+			<name x="-433" y="-178">Safe</name>
+		</location>
+		<location id="id12" x="-416" y="-17">
+			<committed/>
+		</location>
+		<location id="id13" x="-416" y="110">
+			<name x="-442" y="127">Unsafe</name>
+		</location>
+		<init ref="id11"/>
+		<transition id="id14">
+			<source ref="id13"/>
+			<target ref="id11"/>
+			<label kind="synchronisation" x="-272" y="-25">resolved_threat[id]?</label>
+			<nail x="-280" y="110"/>
+			<nail x="-280" y="-144"/>
+		</transition>
+		<transition id="id15">
+			<source ref="id12"/>
+			<target ref="id13"/>
+			<label kind="synchronisation" x="-408" y="34">threat[id]!</label>
+		</transition>
+		<transition id="id16">
+			<source ref="id11"/>
+			<target ref="id12"/>
+			<label kind="synchronisation" x="-408" y="-93">detection[id]?</label>
+			<nail x="-416" y="-102"/>
+		</transition>
+	</template>
+	<template>
+		<name>Resolution</name>
+		<parameter>const id_a id</parameter>
+		<declaration>clock x;
+clock y;
+
+void reset_clocks() {
+    x = 0;
+    y = 0;
+}</declaration>
+		<location id="id17" x="-178" y="-51">
+			<name x="-212" y="-102">idle</name>
+		</location>
+		<location id="id18" x="-17" y="-289">
+			<name x="-27" y="-323">resolved</name>
+			<committed/>
+		</location>
+		<location id="id19" x="442" y="-51">
+			<name x="432" y="-85">communicating</name>
+		</location>
+		<location id="id20" x="-17" y="-51">
+			<name x="0" y="-93">calculating</name>
+			<label kind="invariant" x="0" y="-76">x &lt;= 5</label>
+		</location>
+		<init ref="id17"/>
+		<transition id="id21">
+			<source ref="id20"/>
+			<target ref="id19"/>
+			<label kind="synchronisation" x="127" y="-68">communicate[id]!</label>
+		</transition>
+		<transition id="id22">
+			<source ref="id19"/>
+			<target ref="id20"/>
+			<label kind="synchronisation" x="110" y="59">not_consistent?</label>
+			<label kind="assignment" x="144" y="42">x=0</label>
+			<nail x="153" y="34"/>
+		</transition>
+		<transition id="id23">
+			<source ref="id18"/>
+			<target ref="id17"/>
+			<label kind="synchronisation" x="-289" y="-187">resolved_threat[id]!</label>
+		</transition>
+		<transition id="id24">
+			<source ref="id19"/>
+			<target ref="id18"/>
+			<label kind="synchronisation" x="229" y="-187">consistent?</label>
+		</transition>
+		<transition id="id25">
+			<source ref="id17"/>
+			<target ref="id20"/>
+			<label kind="synchronisation" x="-153" y="-17">threat[id]?</label>
+			<label kind="assignment" x="-153" y="-42">reset_clocks()</label>
+		</transition>
+	</template>
+	<template>
+		<name>Communication</name>
+		<declaration>id_a c_id;
+int k;
+clock y;
+
+void reset(id_a id) {
+    c_id = 1-id;
+}</declaration>
+		<location id="id26" x="-671" y="-620">
+			<name x="-663" y="-654">threat_count</name>
+			<urgent/>
+		</location>
+		<location id="id27" x="-671" y="-433">
+			<name x="-654" y="-442">connect</name>
+			<urgent/>
+		</location>
+		<location id="id28" x="-671" y="-272">
+			<name x="-663" y="-255">handshake</name>
+			<committed/>
+		</location>
+		<location id="id29" x="-671" y="-748">
+			<name x="-681" y="-782">idle</name>
+		</location>
+		<init ref="id29"/>
+		<transition id="id30">
+			<source ref="id28"/>
+			<target ref="id29"/>
+			<label kind="guard" x="-493" y="-297">k&gt;=9 &amp;&amp; y &lt;= 30</label>
+			<label kind="synchronisation" x="-493" y="-272">not_consistent!</label>
+			<nail x="-340" y="-272"/>
+			<nail x="-348" y="-748"/>
+		</transition>
+		<transition id="id31">
+			<source ref="id28"/>
+			<target ref="id29"/>
+			<label kind="guard" x="-935" y="-297">k&lt;=8 || y &gt;=30</label>
+			<label kind="synchronisation" x="-952" y="-263">consistent!</label>
+			<nail x="-977" y="-272"/>
+			<nail x="-969" y="-748"/>
+		</transition>
+		<transition id="id32">
+			<source ref="id29"/>
+			<target ref="id26"/>
+			<label kind="select" x="-663" y="-714">t_id: id_a</label>
+			<label kind="synchronisation" x="-663" y="-697">threat[t_id]?</label>
+			<label kind="assignment" x="-663" y="-680">y=0</label>
+		</transition>
+		<transition id="id33">
+			<source ref="id27"/>
+			<target ref="id28"/>
+			<label kind="select" x="-663" y="-374">k:int[1,10]</label>
+			<label kind="synchronisation" x="-663" y="-357">communicate[c_id]?</label>
+		</transition>
+		<transition id="id34">
+			<source ref="id26"/>
+			<target ref="id27"/>
+			<label kind="select" x="-663" y="-561">id: id_a</label>
+			<label kind="synchronisation" x="-663" y="-544">communicate[id]?</label>
+			<label kind="assignment" x="-663" y="-527">c_id=1-id</label>
+		</transition>
+	</template>
+	<template>
+		<name x="5" y="5">Pilot</name>
+		<parameter>const id_a id</parameter>
+		<declaration>// Place local declarations here.
+clock x;</declaration>
+		<location id="id35" x="136" y="85">
+			<name x="59" y="77">Waiting</name>
+		</location>
+		<location id="id36" x="323" y="85">
+			<name x="340" y="76">Changing</name>
+			<label kind="invariant" x="306" y="93">x&lt;=5</label>
+		</location>
+		<init ref="id35"/>
+		<transition id="id37">
+			<source ref="id36"/>
+			<target ref="id35"/>
+			<label kind="guard" x="272" y="8">x==5</label>
+			<label kind="synchronisation" x="195" y="-51">move[id]!</label>
+			<nail x="229" y="-8"/>
+		</transition>
+		<transition id="id38">
+			<source ref="id35"/>
+			<target ref="id36"/>
+			<label kind="synchronisation" x="136" y="127">resolved_threat[id]?</label>
+			<label kind="assignment" x="195" y="102">x:=0</label>
+		</transition>
+	</template>
+	<system>system Pilot, Aircraft, Sensor, Detection, Resolution, Communication;</system>
+	<queries>
+		<query>
+			<formula>A[] not deadlock</formula>
+			<comment/>
+			<option key="--diagnostic" value="1"/>
+			<result outcome="success" type="quality" timestamp="2025-11-05 14:49:50 +0100">
+				<option key="--diagnostic" value="1"/>
+			</result>
+		</query>
+	</queries>
+</nta>
